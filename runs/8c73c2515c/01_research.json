@@ -1,0 +1,76 @@
+{
+  "product_summary": "Shopioyo is a personal portfolio and e-commerce website for a software engineer who specializes in AI Agents and sells books he has authored on software engineering and artificial intelligence topics.",
+  "target_audience": "Software engineers, developers, tech enthusiasts, AI hobbyists, and professionals looking to learn about AI Agents and advanced software development through specialized books.",
+  "search_intent": "Transactional and Commercial Investigation",
+  "primary_keyword": "AI agents books for software engineers",
+  "secondary_keywords": [
+    "buy software engineering books",
+    "AI agent development guide",
+    "programming books by software engineer",
+    "artificial intelligence agents reading list",
+    "learn AI agents coding",
+    "Shopioyo books"
+  ],
+  "user_questions": [
+    "What are the best books to learn about AI agents?",
+    "How do software engineers build AI agents?",
+    "Where can I buy books written by software engineers?",
+    "What topics are covered in Shopioyo AI agent books?"
+  ],
+  "recommended_word_count": {
+    "min": 1000,
+    "max": 1400,
+    "rationale": "A balanced length to effectively introduce the portfolio owner's expertise in AI agents, highlight the core value proposition of the books, and guide users smoothly toward a purchase decision without unnecessary fluff."
+  },
+  "verified_facts": [
+    "Shopioyo is a personal portfolio website belonging to a software engineer.",
+    "The site focuses on AI Agents.",
+    "The primary business goal of Shopioyo is to sell books written by the author/owner."
+  ],
+  "outline": [
+    {
+      "heading": "Introduction to Shopioyo: Where Software Engineering Meets AI Agents",
+      "goal": "Introduce the portfolio owner, their background as a software engineer, and the core focus of the site (AI Agents).",
+      "key_points": [
+        "Overview of Shopioyo as a personal portfolio and hub for tech insights.",
+        "The author's expertise and professional background as a software engineer.",
+        "The growing importance of AI Agents in modern software development."
+      ]
+    },
+    {
+      "heading": "Why AI Agents Are Shaping the Future of Software Engineering",
+      "goal": "Establish authority and explain the relevance of AI agents to engage the target audience.",
+      "key_points": [
+        "What AI agents are and how they differ from traditional software scripts.",
+        "Real-world applications of AI agents in coding and automation.",
+        "The knowledge gap developers face when trying to build autonomous systems."
+      ]
+    },
+    {
+      "heading": "Featured Books by the Author: Master AI Development",
+      "goal": "Directly promote and showcase the books available for purchase on Shopioyo.",
+      "key_points": [
+        "Introduction to the books written specifically by the software engineer portfolio owner.",
+        "Key takeaways, lessons, and practical guides included in the book collection.",
+        "How these books bridge theory and hands-on implementation for engineers."
+      ]
+    },
+    {
+      "heading": "Who Should Read These Books?",
+      "goal": "Help readers self-identify and understand the value of the products for their career growth.",
+      "key_points": [
+        "Target readers: junior-to-senior software engineers, AI enthusiasts, and tech innovators.",
+        "Prerequisites and skill levels needed to get the most out of the reading material.",
+        "Career benefits of mastering AI agent architecture today."
+      ]
+    },
+    {
+      "heading": "Get Your Copy: Explore Shopioyo's Book Collection Today",
+      "goal": "Drive conversion with a clear call to action.",
+      "key_points": [
+        "Summary of why purchasing directly from Shopioyo supports the author's work.",
+        "Clear call to action to browse the portfolio and buy the books."
+      ]
+    }
+  ]
+}

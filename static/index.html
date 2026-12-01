@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NipNail — Autonomous SEO Agent Pipeline</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --panel: #0e1320;
+      --panel-2: #141b2d;
+      --border: #202942;
+      --border-bright: #334268;
+      --text: #f3f6fc;
+      --muted: #8d9bb8;
+      --violet: #8b5cf6;
+      --indigo: #6366f1;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(139, 92, 246, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 8%, rgba(34, 211, 238, 0.08), transparent 38%),
+        radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--violet), var(--indigo));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .pill-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text);
+      border-color: var(--border-bright);
+      background: var(--panel-2);
+    }
+
+    /* Workflow Canvas Card (n8n / Zapier / OpenRouter vibe) */
+    .canvas-card {
+      background: linear-gradient(180deg, rgba(16, 22, 38, 0.92), rgba(11, 15, 26, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .canvas-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: 0.01em;
+    }
+
+    .live-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .live-chip.running {
+      background: rgba(139, 92, 246, 0.18);
+      color: #ddd6fe;
+      border-color: rgba(139, 92, 246, 0.5);
+    }
+
+    .live-chip.done {
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .live-chip .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .live-chip.running .pulse-dot {
+      animation: blink 1.1s infinite ease-in-out;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .canvas-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pipeline Grid + Animated Connectors */
+    .flow-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .flow-stage {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .flow-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .agent-node {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+    }
+
+    .agent-node::after {
+      content: "→";
+      position: absolute;
+      right: -13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.75rem;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+    }
+
+    .agent-node:last-child::after {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .agent-node::after { display: none; }
+    }
+
+    .agent-node.active {
+      border-color: var(--violet);
+      background: linear-gradient(160deg, rgba(139, 92, 246, 0.14), var(--panel));
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 12px 28px rgba(99, 102, 241, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .agent-node.active::after {
+      background: var(--violet);
+      color: #fff;
+      border-color: var(--violet);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.75);
+    }
+
+    .agent-node.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.09), var(--panel));
+    }
+
+    .agent-node.done::after {
+      background: var(--emerald);
+      color: #06281e;
+      border-color: var(--emerald);
+      content: "✓";
+      font-weight: 700;
+    }
+
+    .node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .node-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+
+    .agent-node.active .node-icon {
+      border-color: rgba(167, 139, 250, 0.6);
+      background: rgba(139, 92, 246, 0.2);
+    }
+
+    .agent-node.done .node-icon {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .node-badge {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+    }
+
+    .agent-node.active .node-badge {
+      background: rgba(139, 92, 246, 0.25);
+      color: #ede9fe;
+    }
+
+    .agent-node.done .node-badge {
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+    }
+
+    .node-title {
+      font-weight: 700;
+      font-size: 0.93rem;
+      margin: 0 0 3px;
+    }
+
+    .node-sub {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    /* Animated progress strip under the flow nodes */
+    .flow-track {
+      margin-top: 16px;
+      height: 4px;
+      border-radius: 999px;
+      background: #141a29;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .flow-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--violet), var(--cyan), var(--emerald));
+      transition: width 0.45s ease;
+    }
+
+    .flow-fill.indeterminate {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flow-fill.indeterminate::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .flow-caption {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .flow-caption.error {
+      color: var(--rose);
+    }
+
+    /* Input Form Card */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: #090c14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 0.93rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea {
+      min-height: 132px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    textarea:focus, input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--violet);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .dropzone {
+      margin-top: 16px;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      background: #0a0d16;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--violet);
+      background: rgba(139, 92, 246, 0.08);
+    }
+
+    .dropzone input { display: none; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0;
+    }
+
+    .chip button:hover { color: var(--rose); }
+
+    .run-btn {
+      margin-top: 18px;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--violet), var(--indigo));
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.32);
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .run-btn:hover:not(:disabled) { opacity: 0.95; }
+    .run-btn:active:not(:disabled) { transform: scale(0.996); }
+    .run-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Final Output Card */
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-sub {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: #090c14;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    .seg button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .act-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .act-btn:hover { border-color: var(--violet); }
+
+    .preview-box {
+      background: #090c14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 26px;
+      max-height: 680px;
+      overflow-y: auto;
+      font-size: 0.96rem;
+      line-height: 1.72;
+    }
+
+    .preview-box h1 { font-size: 1.6rem; margin-top: 0.2em; }
+    .preview-box h2 { font-size: 1.26rem; margin-top: 1.5em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .preview-box h3 { font-size: 1.06rem; margin-top: 1.2em; }
+    .preview-box p { margin: 0.8em 0; color: #e2e8f0; }
+    .preview-box ul { padding-left: 22px; }
+    .preview-box blockquote {
+      border-left: 3px solid var(--violet);
+      margin: 1em 0;
+      padding: 6px 14px;
+      background: rgba(139, 92, 246, 0.08);
+      color: #cbd5e1;
+    }
+    .preview-box code {
+      background: #1a2236;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    pre.raw-box {
+      display: none;
+      margin: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background: #090c14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+      max-height: 680px;
+      overflow-y: auto;
+    }
+
+    dialog {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 740px;
+      width: 92%;
+      padding: 22px;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+
+    pre.logs-json {
+      background: #090c14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.8rem;
+      max-height: 380px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">N</div>
+        <div>
+          <h1>NipNail</h1>
+          <p>Multi-agent research, SEO drafting &amp; editorial polish pipeline</p>
+        </div>
+      </div>
+      <button class="pill-btn" id="openLogsBtn" type="button">Usage &amp; Logs</button>
+    </div>
+
+    <!-- Live Agent Workflow Canvas -->
+    <section class="canvas-card" aria-label="Agent Workflow Pipeline">
+      <div class="canvas-header">
+        <div class="canvas-title">
+          <span>Agent Workflow</span>
+          <span class="live-chip" id="pipelineChip">
+            <span class="pulse-dot"></span>
+            <span id="pipelineChipText">Ready</span>
+          </span>
+        </div>
+        <div class="canvas-meta" id="elapsedClock">0.0s</div>
+      </div>
+
+      <div class="flow-stage">
+        <div class="agent-node" id="node-1">
+          <div class="node-top">
+            <div class="node-icon">🔎</div>
+            <span class="node-badge" id="badge-1">Idle</span>
+          </div>
+          <div>
+            <h3 class="node-title">1. Research &amp; SEO Plan</h3>
+            <p class="node-sub" id="sub-1">Keywords, search intent, word target &amp; outline</p>
+          </div>
+        </div>
+
+        <div class="agent-node" id="node-2">
+          <div class="node-top">
+            <div class="node-icon">✍️</div>
+            <span class="node-badge" id="badge-2">Idle</span>
+          </div>
+          <div>
+            <h3 class="node-title">2. Draft &amp; On-Page SEO</h3>
+            <p class="node-sub" id="sub-2">Article draft, headings, metadata &amp; FAQs</p>
+          </div>
+        </div>
+
+        <div class="agent-node" id="node-3">
+          <div class="node-top">
+            <div class="node-icon">🛡️</div>
+            <span class="node-badge" id="badge-3">Idle</span>
+          </div>
+          <div>
+            <h3 class="node-title">3. Quality &amp; Fact Check</h3>
+            <p class="node-sub" id="sub-3">Fact audit, fluff removal &amp; readability polish</p>
+          </div>
+        </div>
+
+        <div class="agent-node" id="node-4">
+          <div class="node-top">
+            <div class="node-icon">✨</div>
+            <span class="node-badge" id="badge-4">Idle</span>
+          </div>
+          <div>
+            <h3 class="node-title">4. Final Article</h3>
+            <p class="node-sub" id="sub-4">Ready in Markdown &amp; plain text</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-track">
+        <div class="flow-fill" id="flowFill"></div>
+      </div>
+
+      <div class="flow-caption" id="flowCaption">
+        <span id="flowStatusText">Add your product/service brief below and run the pipeline.</span>
+        <span id="flowSubStep"></span>
+      </div>
+    </section>
+
+    <!-- Brief & Optional File Input -->
+    <form class="card" id="briefForm">
+      <div class="label-row">
+        <span>Product or Service Brief</span>
+        <span class="hint">What you offer, who it helps &amp; key differentiators</span>
+      </div>
+      <textarea
+        id="brief"
+        name="brief"
+        placeholder="Describe your product or service—what problem it solves, key features, and what kind of helpful article you want to publish..."
+      ></textarea>
+
+      <div class="grid-2">
+        <div>
+          <div class="label-row"><span>Tone</span></div>
+          <select id="tone" name="tone">
+            <option value="Authoritative & Clear">Authoritative &amp; Clear</option>
+            <option value="Conversational & Practical">Conversational &amp; Practical</option>
+            <option value="Technical & Developer-Focused">Technical &amp; Developer-Focused</option>
+            <option value="Executive & Persuasive">Executive &amp; Persuasive</option>
+          </select>
+        </div>
+        <div>
+          <div class="label-row">
+            <span>Target Audience</span>
+            <span class="hint">Optional</span>
+          </div>
+          <input
+            type="text"
+            id="audience"
+            name="audience"
+            placeholder="e.g., Startup founders, marketing leads, developers"
+          />
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <strong>+ Drop reference files or click to upload</strong>
+        <div class="hint" style="margin-top: 3px;">
+          Optional — .txt, .md, .pdf, .docx, .csv, .json (up to 5 MB each)
+        </div>
+        <input type="file" id="fileInput" multiple accept=".txt,.md,.pdf,.docx,.csv,.json" />
+      </div>
+      <div class="chips" id="chips"></div>
+
+      <button class="run-btn" id="runBtn" type="submit">Run Agent Pipeline</button>
+    </form>
+
+    <!-- Final Article Output Only -->
+    <section class="card" id="resultCard" style="display: none;">
+      <div class="result-head">
+        <div class="badges">
+          <strong>Final Product</strong>
+          <span class="badge-ok" id="wordBadge">0 words</span>
+          <span class="badge-sub" id="timeBadge">1 min read</span>
+        </div>
+        <div class="actions">
+          <div class="seg">
+            <button type="button" class="active" id="tabPreview">Preview</button>
+            <button type="button" id="tabRaw">Markdown</button>
+          </div>
+          <button type="button" class="act-btn" id="copyBtn">Copy</button>
+          <button type="button" class="act-btn" id="dlMdBtn">.md</button>
+          <button type="button" class="act-btn" id="dlTxtBtn">.txt</button>
+        </div>
+      </div>
+
+      <div class="preview-box" id="previewBox"></div>
+      <pre class="raw-box" id="rawBox"></pre>
+    </section>
+  </div>
+
+  <dialog id="logsDialog">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong>NipNail Usage &amp; Logs</strong>
+      <button type="button" class="pill-btn" id="closeLogsBtn">Close</button>
+    </div>
+    <pre class="logs-json" id="logsJson">Loading...</pre>
+  </dialog>
+
+  <script>
+    const form = document.getElementById("briefForm");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const chipsEl = document.getElementById("chips");
+    const runBtn = document.getElementById("runBtn");
+
+    const pipelineChip = document.getElementById("pipelineChip");
+    const pipelineChipText = document.getElementById("pipelineChipText");
+    const elapsedClock = document.getElementById("elapsedClock");
+    const flowFill = document.getElementById("flowFill");
+    const flowCaption = document.getElementById("flowCaption");
+    const flowStatusText = document.getElementById("flowStatusText");
+    const flowSubStep = document.getElementById("flowSubStep");
+
+    const resultCard = document.getElementById("resultCard");
+    const previewBox = document.getElementById("previewBox");
+    const rawBox = document.getElementById("rawBox");
+    const wordBadge = document.getElementById("wordBadge");
+    const timeBadge = document.getElementById("timeBadge");
+
+    let filesQueue = [];
+    let latestArticle = { markdown: "", plain_text: "", run_id: "article" };
+    let clockTimer = null;
+    let microStepTimer = null;
+
+    const stageMicroSteps = {
+      1: [
+        "Analyzing product positioning & search intent...",
+        "Mapping primary & semantic keywords + word target...",
+        "Structuring section-by-section article outline..."
+      ],
+      2: [
+        "Drafting answer-first intro & core sections...",
+        "Applying SEO headings, keywords & meta tags...",
+        "Writing FAQ answers from verified brief facts..."
+      ],
+      3: [
+        "Checking claims against product brief & facts...",
+        "Trimming filler & AI clichés for sharper flow...",
+        "Verifying SEO formatting & final polish..."
+      ]
+    };
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderChips() {
+      chipsEl.innerHTML = "";
+      filesQueue.forEach((f, i) => {
+        const div = document.createElement("div");
+        div.className = "chip";
+        const kb = Math.max(1, Math.round(f.size / 1024));
+        div.innerHTML = `<span>${escapeHtml(f.name)} (${kb} KB)</span>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "×";
+        btn.title = "Remove";
+        btn.onclick = () => {
+          filesQueue.splice(i, 1);
+          renderChips();
+        };
+        div.appendChild(btn);
+        chipsEl.appendChild(div);
+      });
+    }
+
+    function addFiles(list) {
+      for (const f of list) {
+        if (!filesQueue.some(x => x.name === f.name && x.size === f.size)) {
+          filesQueue.push(f);
+        }
+      }
+      renderChips();
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+      addFiles(fileInput.files);
+      fileInput.value = "";
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("drag");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("drag");
+      if (e.dataTransfer?.files) addFiles(e.dataTransfer.files);
+    });
+
+    function setPipelineVisual(activeBackendStep, complete = false) {
+      clearInterval(microStepTimer);
+      flowCaption.className = "flow-caption";
+
+      const nodeStates = [1, 2, 3, 4].map(() => "idle");
+
+      if (complete) {
+        nodeStates.fill("done");
+        pipelineChip.className = "live-chip done";
+        pipelineChipText.textContent = "Completed";
+        flowFill.style.width = "100%";
+        flowFill.classList.remove("indeterminate");
+        flowSubStep.textContent = "All agents finished";
+      } else if (activeBackendStep >= 1 && activeBackendStep <= 3) {
+        for (let i = 0; i < activeBackendStep - 1; i++) nodeStates[i] = "done";
+        nodeStates[activeBackendStep - 1] = "active";
+
+        pipelineChip.className = "live-chip running";
+        pipelineChipText.textContent = "Agents Running";
+        flowFill.classList.add("indeterminate");
+
+        const basePct = activeBackendStep === 1 ? 25 : activeBackendStep === 2 ? 58 : 85;
+        flowFill.style.width = `${basePct}%`;
+
+        const steps = stageMicroSteps[activeBackendStep] || [];
+        let idx = 0;
+        if (steps.length) {
+          flowSubStep.textContent = steps[0];
+          microStepTimer = setInterval(() => {
+            idx = (idx + 1) % steps.length;
+            flowSubStep.textContent = steps[idx];
+          }, 2600);
+        }
+      }
+
+      [1, 2, 3, 4].forEach((n, idx) => {
+        const node = document.getElementById(`node-${n}`);
+        const badge = document.getElementById(`badge-${n}`);
+        const st = nodeStates[idx];
+        node.className = `agent-node ${st === "idle" ? "" : st}`.trim();
+        badge.textContent = st === "active" ? "Running" : st === "done" ? "Done" : "Idle";
+      });
+    }
+
+    function mdToHtml(md) {
+      const lines = escapeHtml(md).split("\n");
+      let out = "";
+      let inUl = false;
+
+      for (let line of lines) {
+        line = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        line = line.replace(/\*(.+?)\*/g, "<em>$1</em>");
+        line = line.replace(/`([^`]+)`/g, "<code>$1</code>");
+
+        if (/^###\s+/.test(line)) {
+          if (inUl) { out += "</ul>"; inUl = false; }
+          out += `<h3>${line.replace(/^###\s+/, "")}</h3>`;
+        } else if (/^##\s+/.test(line)) {
+          if (inUl) { out += "</ul>"; inUl = false; }
+          out += `<h2>${line.replace(/^##\s+/, "")}</h2>`;
+        } else if (/^#\s+/.test(line)) {
+          if (inUl) { out += "</ul>"; inUl = false; }
+          out += `<h1>${line.replace(/^#\s+/, "")}</h1>`;
+        } else if (/^>\s+/.test(line)) {
+          if (inUl) { out += "</ul>"; inUl = false; }
+          out += `<blockquote>${line.replace(/^>\s+/, "")}</blockquote>`;
+        } else if (/^[-*]\s+/.test(line)) {
+          if (!inUl) { out += "<ul>"; inUl = true; }
+          out += `<li>${line.replace(/^[-*]\s+/, "")}</li>`;
+        } else if (line.trim() === "---") {
+          if (inUl) { out += "</ul>"; inUl = false; }
+          out += "<hr />";
+        } else if (line.trim() === "") {
+          if (inUl) { out += "</ul>"; inUl = false; }
+        } else {
+          if (inUl) { out += "</ul>"; inUl = false; }
+          out += `<p>${line}</p>`;
+        }
+      }
+      if (inUl) out += "</ul>";
+      return out;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      runBtn.disabled = true;
+      resultCard.style.display = "none";
+      flowCaption.className = "flow-caption";
+      flowStatusText.textContent = "Dispatching brief to Agent 1...";
+      setPipelineVisual(1, false);
+
+      const t0 = performance.now();
+      clearInterval(clockTimer);
+      clockTimer = setInterval(() => {
+        elapsedClock.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}s`;
+      }, 100);
+
+      const fd = new FormData();
+      fd.append("brief", document.getElementById("brief").value);
+      fd.append("tone", document.getElementById("tone").value);
+      fd.append("audience", document.getElementById("audience").value);
+      for (const f of filesQueue) fd.append("files", f);
+
+      try {
+        const res = await fetch("/api/generate-stream", { method: "POST", body: fd });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.detail || `Request failed (${res.status})`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+
+          const chunks = buf.split("\n\n");
+          buf = chunks.pop() || "";
+
+          for (const chunk of chunks) {
+            const dataLine = chunk.split("\n").find(l => l.startsWith("data: "));
+            if (!dataLine) continue;
+            const ev = JSON.parse(dataLine.slice(6));
+
+            if (ev.type === "stage") {
+              setPipelineVisual(ev.step, false);
+              flowStatusText.textContent = ev.label;
+            } else if (ev.type === "complete") {
+              setPipelineVisual(4, true);
+              latestArticle = ev;
+              rawBox.textContent = ev.markdown;
+              previewBox.innerHTML = mdToHtml(ev.markdown);
+              wordBadge.textContent = `${ev.word_count} words`;
+              const mins = Math.max(1, Math.round(ev.word_count / 220));
+              timeBadge.textContent = `${mins} min read`;
+              resultCard.style.display = "block";
+              flowStatusText.textContent = "Final SEO article generated and verified.";
+              resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            } else if (ev.type === "error") {
+              throw new Error(ev.message);
+            }
+          }
+        }
+      } catch (err) {
+        clearInterval(microStepTimer);
+        flowFill.classList.remove("indeterminate");
+        pipelineChip.className = "live-chip";
+        pipelineChipText.textContent = "Attention";
+        flowCaption.className = "flow-caption error";
+        flowStatusText.textContent = err.message;
+        flowSubStep.textContent = "";
+      } finally {
+        clearInterval(clockTimer);
+        runBtn.disabled = false;
+      }
+    });
+
+    const tabPreview = document.getElementById("tabPreview");
+    const tabRaw = document.getElementById("tabRaw");
+
+    tabPreview.addEventListener("click", () => {
+      tabPreview.classList.add("active");
+      tabRaw.classList.remove("active");
+      previewBox.style.display = "block";
+      rawBox.style.display = "none";
+    });
+
+    tabRaw.addEventListener("click", () => {
+      tabRaw.classList.add("active");
+      tabPreview.classList.remove("active");
+      rawBox.style.display = "block";
+      previewBox.style.display = "none";
+    });
+
+    function saveBlob(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(latestArticle.markdown);
+      flowStatusText.textContent = "Copied Markdown to clipboard.";
+    });
+
+    document.getElementById("dlMdBtn").addEventListener("click", () => {
+      saveBlob(`nipnail-${latestArticle.run_id}.md`, latestArticle.markdown);
+    });
+
+    document.getElementById("dlTxtBtn").addEventListener("click", () => {
+      saveBlob(`nipnail-${latestArticle.run_id}.txt`, latestArticle.plain_text);
+    });
+
+    const logsDialog = document.getElementById("logsDialog");
+    document.getElementById("openLogsBtn").addEventListener("click", async () => {
+      logsDialog.showModal();
+      const logsJson = document.getElementById("logsJson");
+      logsJson.textContent = "Loading...";
+      try {
+        const r = await fetch("/api/logs");
+        const j = await r.json();
+        logsJson.textContent = JSON.stringify(j, null, 2);
+      } catch (e) {
+        logsJson.textContent = "Error: " + e.message;
+      }
+    });
+
+    document.getElementById("closeLogsBtn").addEventListener("click", () => logsDialog.close());
+  </script>
+</body>
+</html>
